@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <stdlib.h>
+#include <string.h>
 
 int toHex(int lineCount, int offset, int limit, FILE* file, FILE* fileWrite) {
     
@@ -67,6 +68,51 @@ bool isFlag(char* flag) {
         return true;
     }
     return false;
+}
+
+unsigned char convert(char* msb, char* lsb) {
+    unsigned char m;
+    unsigned char l;
+    if(msb[0] >= '0' && msb[0] <= '9') {
+        m = msb[0] - '0';
+    } else {
+        m = msb[0] - 'a' + 10;
+    }
+
+    if(lsb[0] >= '0' && lsb[0] <= '9') {
+        l = lsb[0] - '0';
+    } else {
+        l = lsb[0] - 'a' + 10;
+    }
+
+    return m *16 + l;
+}
+
+int toBinary (FILE* file, FILE* fileWrite) {
+    char line[1024];
+
+    while(fgets(line, 1024, file) != NULL) {
+        char* iter = strchr(line, ':');
+        iter++;
+        while(true) {
+            if (iter[0] == ' ') {
+                if(iter[1] == ' ') {
+                    break;
+                } else {
+                    iter+=1;
+                    continue;
+                }
+            } else {
+                unsigned char put = convert(&iter[0], &iter[1]);
+                if (fputc(put, fileWrite) == EOF) {
+                    perror("Couldn't write to file");
+                    return 1;
+                }
+                iter+=2;
+            }
+        }
+    }
+    return 0;
 }
 
 int main(int argc, char *argv[]) {
@@ -148,6 +194,8 @@ int main(int argc, char *argv[]) {
 
     if(!reverse) {
         toHex(lineCount, offset, limit, file, fileWrite);
+    } else {
+        toBinary(file, fileWrite);
     }
     
 

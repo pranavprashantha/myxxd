@@ -1,0 +1,1 @@
+00000000: 4869 210a  Hi./myxxd -r dump.txt | xxd | head
